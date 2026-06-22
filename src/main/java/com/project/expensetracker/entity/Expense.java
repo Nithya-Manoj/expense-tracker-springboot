@@ -22,4 +22,8 @@ public class Expense {
     private String category;
 
     private LocalDate expenseDate;
+
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    private User user;
 }

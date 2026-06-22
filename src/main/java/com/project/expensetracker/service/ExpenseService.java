@@ -10,20 +10,54 @@ import com.project.expensetracker.repository.ExpenseRepository;
 import java.time.LocalDate;
 //import java.time.Month;
 
+import com.project.expensetracker.entity.User;
+import com.project.expensetracker.repository.UserRepository;
+import org.springframework.security.core.context.SecurityContextHolder;
+
 @Service
 public class ExpenseService {
 
+    @Autowired
+    private UserRepository userRepository;
     @Autowired
     private ExpenseRepository expenseRepository;
 
     // Add Expense
     public Expense addExpense(Expense expense) {
-        return expenseRepository.save(expense);
+
+    String username =
+            SecurityContextHolder
+                    .getContext()
+                    .getAuthentication()
+                    .getName();
+
+    User user =
+            userRepository
+                    .findByUsername(username)
+                    .orElseThrow(() ->
+                            new RuntimeException("User not found"));
+
+    expense.setUser(user);
+
+    return expenseRepository.save(expense);
     }
 
     // View All Expenses
     public List<Expense> getAllExpenses() {
-        return expenseRepository.findAll();
+
+    String username =
+            SecurityContextHolder
+                    .getContext()
+                    .getAuthentication()
+                    .getName();
+
+    User user =
+            userRepository
+                    .findByUsername(username)
+                    .orElseThrow(() ->
+                            new RuntimeException("User not found"));
+
+    return expenseRepository.findByUser(user);
     }
 
     // Update Expense
