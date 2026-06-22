@@ -7,6 +7,8 @@ import com.project.expensetracker.entity.Expense;
 import java.time.LocalDate;
 import java.util.List;
 import com.project.expensetracker.entity.User;
+import java.util.Optional;
+//import com.project.expensetracker.entity.User;
 
 @Repository
 public interface ExpenseRepository extends JpaRepository<Expense, Long> {
@@ -14,4 +16,5 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
         LocalDate startDate,
         LocalDate endDate);
     List<Expense> findByUser(User user);
+    Optional<Expense> findByIdAndUser(Long id, User user);
 }

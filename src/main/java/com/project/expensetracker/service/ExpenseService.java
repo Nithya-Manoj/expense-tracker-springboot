@@ -63,21 +63,59 @@ public class ExpenseService {
     // Update Expense
     public Expense updateExpense(Long id, Expense expense) {
 
-    Expense existingExpense =
-            expenseRepository.findById(id)
-            .orElseThrow(() ->
-            new RuntimeException("Expense not found"));
+    String username =
+            SecurityContextHolder
+                    .getContext()
+                    .getAuthentication()
+                    .getName();
 
-    existingExpense.setDescription(expense.getDescription());
-    existingExpense.setAmount(expense.getAmount());
-    existingExpense.setCategory(expense.getCategory());
-    existingExpense.setExpenseDate(expense.getExpenseDate());
+    User user =
+            userRepository
+                    .findByUsername(username)
+                    .orElseThrow(() ->
+                            new RuntimeException("User not found"));
+
+    Expense existingExpense =
+            expenseRepository
+                    .findByIdAndUser(id, user)
+                    .orElseThrow(() ->
+                            new RuntimeException(
+                                    "Expense not found or access denied"));
+
+    existingExpense.setDescription(
+            expense.getDescription());
+    existingExpense.setAmount(
+            expense.getAmount());
+    existingExpense.setCategory(
+            expense.getCategory());
+    existingExpense.setExpenseDate(
+            expense.getExpenseDate());
 
     return expenseRepository.save(existingExpense);
     }
 
     public void deleteExpense(Long id) {
-    expenseRepository.deleteById(id);
+
+    String username =
+            SecurityContextHolder
+                    .getContext()
+                    .getAuthentication()
+                    .getName();
+
+    User user =
+            userRepository
+                    .findByUsername(username)
+                    .orElseThrow(() ->
+                            new RuntimeException("User not found"));
+
+    Expense expense =
+            expenseRepository
+                    .findByIdAndUser(id, user)
+                    .orElseThrow(() ->
+                            new RuntimeException(
+                                    "Expense not found or access denied"));
+
+    expenseRepository.delete(expense);
     }
 
     public Double getTotalExpenses() {
